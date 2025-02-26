@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+import { readFileSync, readdirSync, statSync } from 'fs';
+import { join } from 'path';
+
+function walk(dir, acc=[]) {
+  for (const e of readdirSync(dir)) {
+    const p = join(dir, e);
+    const s = statSync(p);
+    if (s.isDirectory() && !e.startsWith('.git')) walk(p, acc);
+    else if (s.isFile()) acc.push(p);
+  }
+  return acc;
+}
+
+function search(root, q) {
+  const files = walk(root);
+  const results = [];
+  for (const f of files) {
+    try {
+      const txt = readFileSync(f, 'utf8');
+      const lines = txt.split(/\r?\n/);
+      lines.forEach((line, i) => {
+        if (line.toLowerCase().includes(q.toLowerCase())) {
+          results.push({ file: f, line: i+1, text: line.trim() });
+        }
+      });
+    } catch { /* ignore */ }
+  }
+  return results;
+}
+
+function summarize(results) {
+  const byFile = new Map();
+  for (const r of results) {
+    const k = r.file;
+    if (!byFile.has(k)) byFile.set(k, 0);
+    byFile.set(k, byFile.get(k)+1);
+  }
+  const top = [...byFile.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return top.map(([file,count])=>`- ${file} (${count} hits)`).join('\n');
+}
+
+function main() {
+  const [, , cmd, ...rest] = process.argv;
+  if (!cmd || cmd === 'help') {
+    console.log('Usage: querylens search <query> [root=.]');
+    process.exit(0);
+  }
+  if (cmd === 'search') {
+    const q = rest[0];
+    const root = rest[1] || '.';
+    if (!q) { console.error('Missing query'); process.exit(1); }
+    const results = search(root, q);
+    for (const r of results) console.log(`${r.file}:${r.line} ${r.text}`);
+    console.log('\nSummary:\n' + summarize(results));
+    return;
+  }
+  console.error('Unknown command');
+  process.exit(1);
+}
+
+main();
