@@ -44,6 +44,9 @@ function main() {
   const [, , cmd, ...rest] = process.argv;
   if (!cmd || cmd === 'help') {
     console.log('Usage: querylens search <query> [root=.]');
+    console.log('  Examples:');
+    console.log('    querylens search TODO');
+    console.log('    querylens search import src');
     process.exit(0);
   }
   if (cmd === 'search') {
