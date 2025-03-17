@@ -6,8 +6,8 @@ function walk(dir, acc=[]) {
   for (const e of readdirSync(dir)) {
     const p = join(dir, e);
     const s = statSync(p);
-    if (s.isDirectory() && !e.startsWith('.git')) walk(p, acc);
-    else if (s.isFile()) acc.push(p);
+    if (s.isDirectory() && !e.startsWith('.') && e !== 'node_modules') walk(p, acc);
+    else if (s.isFile() && /\.(js|ts|mjs|cjs|json|md|txt)$/i.test(p)) acc.push(p);
   }
   return acc;
 }
