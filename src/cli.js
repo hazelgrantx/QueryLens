@@ -50,12 +50,17 @@ function main() {
     process.exit(0);
   }
   if (cmd === 'search') {
-    const q = rest[0];
-    const root = rest[1] || '.';
+    const flags = rest.filter(x=>x.startsWith('--'));
+    const args = rest.filter(x=>!x.startsWith('--'));
+    const q = args[0];
+    const root = args[1] || '.';
     if (!q) { console.error('Missing query'); process.exit(1); }
     const results = search(root, q);
-    for (const r of results) console.log(`${r.file}:${r.line} ${r.text}`);
-    console.log('\nSummary:\n' + summarize(results));
+    if (!flags.includes('--summary')) {
+      for (const r of results) console.log(`${r.file}:${r.line} ${r.text}`);
+      console.log('');
+    }
+    console.log('Summary:\n' + summarize(results));
     return;
   }
   console.error('Unknown command');
