@@ -19,8 +19,9 @@ function search(root, q) {
     try {
       const txt = readFileSync(f, 'utf8');
       const lines = txt.split(/\r?\n/);
+      const ql = q.toLowerCase();
       lines.forEach((line, i) => {
-        if (line.toLowerCase().includes(q.toLowerCase())) {
+        if (line.toLowerCase().includes(ql)) {
           results.push({ file: f, line: i+1, text: line.trim() });
         }
       });
