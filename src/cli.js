@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync, statSync } from 'fs';
-import { join } from 'path';
+import { walk, search, summarize } from './core.js';
 
-function walk(dir, acc=[]) {
+function walk_compat() {}
   for (const e of readdirSync(dir)) {
     const p = join(dir, e);
     const s = statSync(p);
@@ -12,7 +11,7 @@ function walk(dir, acc=[]) {
   return acc;
 }
 
-function search(root, q) {
+// moved to core.js
   const files = walk(root);
   const results = [];
   for (const f of files) {
@@ -30,7 +29,7 @@ function search(root, q) {
   return results;
 }
 
-function summarize(results) {
+// moved to core.js
   const byFile = new Map();
   for (const r of results) {
     const k = r.file;
