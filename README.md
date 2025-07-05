@@ -1,8 +1,13 @@
 # QueryLens
 
-A tiny CLI to search and summarize local project files by query. Solo-friendly, no external deps.
+A tiny CLI to scan local files and report where a query appears. Solo-friendly, no external deps.
 
 ## Usage
+
+Examples:
+- `querylens search TODO --summary`
+- `querylens search function src`
+
 
 Tip: pass --summary to only print the summary table.
 
